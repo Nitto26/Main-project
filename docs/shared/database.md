@@ -128,7 +128,23 @@ Job descriptions are owned by Module 4 (`placement`) and consumed by Module 2 (r
 
 ---
 
-## 5. Open Items (`TODO`)
+## 5. Cross-Module Integration Contract
+
+| Information | Owner | Used by |
+|---|---|---|
+| Student identity (`student_id`) | `accounts` (shared) | All modules |
+| Admission status, academics | Module 1 (`admissions`) | Modules 2, 4 |
+| Skills, projects | Module 2 (`career`) | Modules 3, 4 |
+| Certifications, resume | Module 2 (`career`) | Module 4 |
+| FlameUp Score | Module 2 (`career`) | Student dashboard |
+| Job description | Module 4 (`placement`) | Modules 2, 3 |
+| Interview results | Module 3 (`interviews`) | Career dashboard |
+
+Access another module's data through services or APIs—never duplicate or write directly to another module's tables.
+
+---
+
+## 6. Open Items (`TODO`)
 
 Per [handover.md](file:///d:/repo/Main-project/docs/shared/handover.md), the following database/schema decisions remain open:
 - `TODO`: Support for multiple administrative roles per user (currently single `role` field on `User`).
