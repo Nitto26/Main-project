@@ -60,19 +60,17 @@ git branch
 ```
 The `*` shows where you are. It must be your module branch, never `main`.
 
-### 5. Create your own database
-1. Sign up at supabase.com and create a new project. Save the database password.
-2. Click **Connect** at the top and copy the **Session pooler** connection string.
-3. Turn off the **Data API** in the project settings.
+### 5. Get the database key
+The team lead will send you the database link (the `DATABASE_URL` value) privately. You do **not** need to create a database.
+
+We all share this one database, so anything you change or delete affects everyone. Use fake data only.
 
 ### 6. Create the secret settings file
 ```
 copy .env.example .env
 notepad .env
 ```
-Paste your connection string after `DATABASE_URL=` and replace the password part with your password. If `.env` lists other names, fill them as `README.md` says. Save.
-
-Symbols such as `@` or `#` in a password can break the link, so use a password with only letters and numbers.
+Paste the link from the team lead after `DATABASE_URL=`, exactly as sent. If `.env` lists other names, fill them as `README.md` says. Save.
 
 **Never send `.env` to anyone, upload it, or paste it into an AI chat.**
 
@@ -86,12 +84,8 @@ npm install
 cd ..
 ```
 
-### 8. Create the tables
-```
-cd backend
-python manage.py migrate
-cd ..
-```
+### 8. Database tables
+The team lead creates the shared tables, so **do not run `migrate` now**.
 
 ## Part B: Running the website
 Open **two** Command Prompt windows in the project folder.
@@ -124,13 +118,13 @@ If packages or database files changed, run again:
 ```
 venv\Scripts\activate
 pip install -r requirements.txt
-cd backend
-python manage.py migrate
-cd ..
 cd frontend
 npm install
 cd ..
 ```
+
+### If your work adds or changes tables
+Tell the team lead and wait for a yes **before** running `python manage.py makemigrations` or `migrate`. Only one person does this at a time. Never delete or rename existing tables or columns.
 
 ### While working
 Read `docs/shared/` and your phase file in `docs/module-X/`. Start with `phase-1.md`.
