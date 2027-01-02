@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ci_test_db
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.14"
+          cache: pip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Check for missing Django migrations
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_DEBUG: "False"
+          DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/ci_test_db
+          DATABASE_SSL_REQUIRE: "False"
+        run: python backend/manage.py makemigrations --check --dry-run
+
+      - name: Run migrations on temporary PostgreSQL
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_DEBUG: "False"
+          DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/ci_test_db
+          DATABASE_SSL_REQUIRE: "False"
+        run: python backend/manage.py migrate --no-input
+
+      - name: Run backend tests (SQLite)
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key
+        run: |
+          cd backend
+          python manage.py test
+
+      - name: Build frontend
+        run: npm --prefix frontend run build
